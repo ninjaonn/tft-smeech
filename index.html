@@ -499,7 +499,7 @@ if (SITE.counter && location.hostname === SITE.host) {
   const s = Object.assign(document.createElement("script"), { async: true, src: "https://gc.zgo.at/count.js" });
   s.dataset.goatcounter = `https://${SITE.counter}.goatcounter.com/count`;
   document.head.append(s);
-  fetch(`https://${SITE.counter}.goatcounter.com/counter/TOTAL.json`).then(r => r.ok ? r.json() : null).then(j => {
+  fetch(`https://${SITE.counter}.goatcounter.com/counter/${encodeURIComponent(location.pathname)}.json`)   // TOTAL is only brought up to date now and then.then(r => r.ok ? r.json() : null).then(j => {
     if (!j) return;
     visits = j.count; $("visits").hidden = false; $("visits").textContent = L.visits(visits);
   }).catch(() => {});
