@@ -1,8 +1,8 @@
 // Set 19 units, traits and the count that first activates each. See README.md for where it comes from.
 const DATA = {
- "patch": "19.1c",
- "ddragon": "16.23.1",
- "checked": "2026-12-14",
+ "patch": "19.2",
+ "ddragon": "16.24.1",
+ "checked": "2026-12-16",
  "traits": [
   {
    "name": "Beach Pop",
