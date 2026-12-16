@@ -58,10 +58,11 @@
   #donate { display: inline-block; margin: 10px 0; color: var(--accent); } #donate[hidden] { display: none; }
   #mini { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 16px;
     background: color-mix(in srgb, var(--panel) 94%, transparent); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px #0006; font-size: 14px; }
-  #mini[hidden] { display: none; } #minicount { font-size: 20px; } #minifaces { display: flex; flex-wrap: wrap; gap: 3px; }
-  #minifaces span { width: 28px; height: 28px; border: 2px solid var(--c); border-radius: 4px; background: var(--panel) center / cover; }
-  #mininear { flex: 1; min-width: 160px; } #minigo { padding: 2px 10px; font-size: 13px; }
-  body { padding-bottom: 64px; }
+  #mini[hidden] { display: none; } #minicount { font-size: 20px; }
+  #minifaces { display: flex; gap: 3px; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  #minifaces button { flex: 0 0 auto; width: 32px; height: 32px; padding: 0; border: 2px solid var(--c); border-radius: 4px; background: var(--panel) center / cover; }
+  #mininear { flex: 1; min-width: 160px; } #minigo { min-height: 44px; padding: 0 16px; font-size: 14px; }
+  body { padding-bottom: var(--minih, 0px); }
   footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; }
   @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -356,10 +357,21 @@ document.ondrop = e => { if (!e.dataTransfer.types.includes("Files")) return; e.
 
 // ---- the short bar at the bottom: only while the team is out of sight
 
-let teamSeen = true;
+let teamSeen = true, finding = false, nameShown;
 new IntersectionObserver(es => { teamSeen = es.some(e => e.isIntersecting); showMini(); }).observe($("minesec"));
-function showMini() { $("mini").hidden = teamSeen || !me.owned.length; }
+// While typing in the search box the bar would sit on top of the phone keyboard, so it steps aside.
+$("find").addEventListener("focus", () => { finding = true; showMini(); });
+$("find").addEventListener("blur", () => { finding = false; showMini(); });
+function showMini() { $("mini").hidden = teamSeen || finding || !me.owned.length; }
+// The page keeps room at the bottom as tall as the bar really is, so the bar never covers the end of the page.
+new ResizeObserver(() => document.body.style.setProperty("--minih", `${$("mini").getBoundingClientRect().height}px`)).observe($("mini"));
 $("minigo").onclick = () => $("minesec").scrollIntoView({ behavior: "smooth" });
+// A tap on a small face shows its name for a moment where the "1 more" line is; touch screens have no hover titles.
+function sayName(name) {
+  clearTimeout(nameShown);
+  $("mininear").textContent = name;
+  nameShown = setTimeout(() => { $("mininear").textContent = $("mininear").dataset.near; }, 2500);
+}
 
 // ---- picking
 
@@ -432,9 +444,13 @@ function paint() {
   // The same in short at the bottom of the screen, for while the list is scrolled far down.
   $("minicount").textContent = `${on.length}/9`;
   $("minifaces").replaceChildren(...inOrder(me.owned).map(id => {
-    const f = el("span"); f.style.backgroundImage = `url("${image(id)}")`; f.style.setProperty("--c", `var(--c${S.units.get(id).cost})`); f.title = S.units.get(id).name; return f; }));
+    const name = S.units.get(id).name, f = el("button");
+    f.style.backgroundImage = `url("${image(id)}")`; f.style.setProperty("--c", `var(--c${S.units.get(id).cost})`);
+    f.title = name; f.setAttribute("aria-label", name); f.onclick = () => sayName(name);
+    return f; }));
   const near = DATA.traits.filter((t, i) => n[i] && t.first - n[i] === 1 && !skip.includes(t.name)).map(t => t.name);
-  $("mininear").textContent = near.length ? L.nearly(near.join(", ")) : "";
+  clearTimeout(nameShown);
+  $("mininear").textContent = $("mininear").dataset.near = near.length ? L.nearly(near.join(", ")) : "";
   showMini();
 }
 
