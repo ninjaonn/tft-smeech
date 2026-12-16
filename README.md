@@ -13,4 +13,6 @@ It is for planning before a game and reviewing after one. [Riot's TFT policy](ht
 
 Not in it: Collab (each game rolls other champions), and Smeech, Sona and Baron Nashor as suggestions.
 
+The public site counts visits with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); opened from a file at home it counts nothing. `SITE` at the top of the script in `index.html` sets the counter and the donation QR.
+
 This project isn't endorsed by Riot Games.

@@ -55,6 +55,7 @@
   #drop { border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; } #drop.over { border-color: var(--accent); }
   #view { max-height: 60vh; overflow: auto; margin: 10px 0; border-radius: 6px; } #shot { display: block; width: 100%; cursor: crosshair; }
   #hits { margin: 8px 0; }
+  #donate { margin: 10px 0; } #donate summary { cursor: pointer; color: var(--accent); width: max-content; } #qr { display: block; margin-top: 8px; border-radius: 8px; background: #fff; padding: 6px; }
   footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; }
   @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
 </style>
@@ -104,12 +105,18 @@
 <footer class="dim small">
   <p><span data-t="policy"></span> <a href="https://developer.riotgames.com/docs/tft" style="color:inherit" data-t="policylink">อ่านนโยบาย</a></p>
   <p id="patch"></p>
+  <p id="visits" hidden></p>
+  <details id="donate" hidden><summary data-t="donate">☕ สนับสนุนผู้ทำ</summary>
+    <p data-t="donatehelp">สแกนด้วยแอปธนาคารใดก็ได้ (พร้อมเพย์) ขอบคุณมากครับ</p>
+    <img id="qr" alt="PromptPay QR" width="220" loading="lazy"></details>
   <p>This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.</p>
 </footer>
 <script src="data.js"></script>
 <script src="solver.js"></script>
 <script src="reader.js"></script>
 <script>
+// The public site: GoatCounter's site code (counts visits there only, not when the file is opened at home) and the QR picture.
+const SITE = { host: "ninjaonn.github.io", counter: "tft-smeech", qr: "promptpay.png" };
 const $ = id => document.getElementById(id), S = makeSolver(DATA), SHOW = 8;
 const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || "", textContent: text ?? "" });
 const read = (key, or) => { try { return JSON.parse(localStorage.getItem(key)) ?? or; } catch { return or; } };
@@ -136,6 +143,8 @@ const WORDS = {
     norb: "ไม่นับ R&B (บั๊กในแพตช์นี้)", skipped: "ไม่นับ",
     policy: "ใช้วางแผนก่อนเกมหรือทบทวนหลังเกม Riot ห้ามแอปที่แนะนำตามกระดานปัจจุบันระหว่างเล่น แต่แผนที่เตรียมไว้ก่อนเกมเปิดดูได้",
     policylink: "อ่านนโยบาย",
+    donate: "☕ สนับสนุนผู้ทำ", donatehelp: "สแกนด้วยแอปธนาคารใดก็ได้ (พร้อมเพย์) ขอบคุณมากครับ",
+    visits: n => `เปิดเว็บนี้แล้ว ${n} ครั้ง · นับด้วย GoatCounter ไม่ใช้คุกกี้ ไม่เก็บว่าคุณเป็นใคร`,
     picture: "อ่านจากรูป",
     choose: "เลือกรูป",
     pastehelp: "หรือกด Ctrl+V หรือลากรูปมาวาง",
@@ -179,6 +188,8 @@ const WORDS = {
     norb: "Don't count R&B (bugged this patch)", skipped: "not counted",
     policy: "For planning before a game and reviewing after one. Riot does not allow apps that make suggestions from the current board while you play, but plans made before the game are fine to look at.",
     policylink: "Read the policy",
+    donate: "☕ Support the maker", donatehelp: "Scan with any Thai banking app (PromptPay). Thank you!",
+    visits: n => `Opened ${n} times · counted by GoatCounter, without cookies or knowing who you are`,
     picture: "Read from a picture",
     choose: "Choose a picture",
     pastehelp: "or press Ctrl+V, or drop one here",
@@ -215,6 +226,7 @@ function speak(to) {
   for (const b of document.querySelectorAll("#pick .u")) b.title = about(b.dataset.id);
   for (const box of $("pick").children) box.querySelector("h3 b").textContent = L.gold(box.dataset.cost);
   $("patch").textContent = L.patch(DATA.patch, DATA.checked);
+  if (visits != null) $("visits").textContent = L.visits(visits);
   paintPlans(); paint(); paintPicture();
   if (found) show(found); else look();          // the same answer in other words: no need to search again
 }
@@ -478,6 +490,23 @@ function show({ boards, added, complete, often }) {
     return card({ ...b, say: b.cost ? L.price(b.cost) : "" }, [save]);
   }));
   if (boards.length > SHOW) $("boards").append(el("p", "dim small", L.first(SHOW)));
+}
+
+// ---- visits and donation, for the public site only; set in SITE at the top
+
+let visits = null;
+if (SITE.counter && location.hostname === SITE.host) {
+  const s = Object.assign(document.createElement("script"), { async: true, src: "https://gc.zgo.at/count.js" });
+  s.dataset.goatcounter = `https://${SITE.counter}.goatcounter.com/count`;
+  document.head.append(s);
+  fetch(`https://${SITE.counter}.goatcounter.com/counter/TOTAL.json`).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j) return;
+    visits = j.count; $("visits").hidden = false; $("visits").textContent = L.visits(visits);
+  }).catch(() => {});
+}
+if (SITE.qr) {
+  $("donate").hidden = false;
+  $("donate").ontoggle = () => { if ($("donate").open && !$("qr").src) $("qr").src = SITE.qr; };   // the picture loads only when opened
 }
 
 speak(lang);
