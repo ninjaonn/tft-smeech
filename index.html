@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แผนปลดล็อก Smeech</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --bg: #14161a; --panel: #1c1f25; --line: #2d323b; --text: #e9ebef; --dim: #9aa2af; --accent: #ffd60a; --add: #6fdc8c; --off: #ff8a80;
+    --c1: #8b93a1; --c2: #3fae62; --c3: #3d8bdd; --c4: #c055d6; --c5: #f0b429; --c7: #ff7a59;
+    font: 16px/1.5 "Leelawadee UI", "Noto Sans Thai", system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; gap: 28px; align-items: start; }
+  header { max-width: 1280px; margin: 0 auto; padding: 24px 24px 0; }
+  h1 { font-size: 24px; margin: 0; } h2 { font-size: 17px; margin: 0 0 8px; }
+  p { margin: 4px 0; } .dim { color: var(--dim); } .small { font-size: 14px; }
+  button, input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  button { cursor: pointer; } button:hover { border-color: var(--dim); } button:disabled { opacity: .45; cursor: default; }
+  button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+  .main { background: var(--accent); border-color: var(--accent); color: #14161a; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+  .grow { flex: 1; }
+  section { margin-bottom: 24px; }
+  #find { width: 100%; margin-bottom: 10px; }
+  .cost { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 8px 10px 10px; margin-bottom: 10px; background: color-mix(in srgb, var(--c) 7%, var(--bg)); }
+  .cost h3 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 15px; color: var(--c); }
+  .cost h3 span { font-size: 13px; font-weight: normal; color: var(--dim); }
+  .cost > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px 2px; align-items: start; }
+  .cost .u { width: auto; }
+  #none { padding: 12px 0; }
+  .u { position: relative; width: 64px; padding: 0; border: 0; background: none; text-align: center; font-size: 12px; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
+  .u .face { display: block; width: 48px; height: 48px; margin: 0 auto 2px; border: 2px solid var(--c); border-radius: 6px; background: var(--panel) center / cover; }
+  .pick .u[aria-pressed=true] { color: var(--accent); } .pick .u[aria-pressed=true] .face { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+  .u.add { color: var(--add); } .u.add .face { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--add); }
+  .u.off { color: var(--off); } .u.off .face { filter: grayscale(1); opacity: .6; }
+  .units { display: flex; flex-wrap: wrap; align-items: start; gap: 6px; }
+  #mine { min-height: 62px; }
+  #mine .own { display: grid; align-content: start; gap: 3px; justify-items: center; }
+  #mine .own > button:not(.u) { padding: 0 6px; font-size: 12px; min-width: 48px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 1px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--dim); }
+  .chip.on { border-color: var(--add); color: var(--add); } .chip.near { border-color: var(--accent); color: var(--accent); }
+  #emblems button { font-size: 13px; padding: 2px 9px; }
+  .board { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; background: var(--panel); }
+  .board .row { display: flex; gap: 12px; align-items: start; margin: 8px 0; } .board .row > b { flex: 0 0 64px; font-size: 14px; padding-top: 12px; }
+  .board .chip { background: var(--bg); }
+  #count { font-size: 34px; font-weight: 700; line-height: 1; }
+  #lang { display: flex; } #lang button { border-radius: 0; padding: 4px 12px; font-size: 14px; } #lang button:first-child { border-radius: 6px 0 0 6px; } #lang button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
+  #lang button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #14161a; font-weight: 600; }
+  #status { min-height: 24px; }
+  details summary { cursor: pointer; }
+  #drop { border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; } #drop.over { border-color: var(--accent); }
+  #view { max-height: 60vh; overflow: auto; margin: 10px 0; border-radius: 6px; } #shot { display: block; width: 100%; cursor: crosshair; }
+  #hits { margin: 8px 0; }
+  footer { max-width: 1280px; margin: 0 auto; padding: 0 24px 32px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h1 data-t="title">แผนปลดล็อก Smeech</h1><span class="grow"></span><div id="lang" role="group" aria-label="ภาษา / Language"><button value="th" lang="th" title="ภาษาไทย">TH</button><button value="en" lang="en" title="English">EN</button></div></div>
+  <p class="dim" data-t="intro">เลเวล 9 เปิด 9 trait ขึ้นไป ไม่นับ trait เฉพาะตัว · ใส่ตัวที่มี แล้วดูว่าต้องเพิ่มใครและพักใคร</p>
+</header>
+<main>
+  <div>
+    <section><h2 data-t="pick">เลือกตัวที่มี (บอร์ดและม้านั่ง)</h2>
+      <input id="find" type="search" autocomplete="off">
+      <div id="pick" class="pick"></div><p id="none" class="dim" hidden data-t="none">ไม่พบตัวหรือ trait ชื่อนี้</p></section>
+    <section><h2 data-t="emblems">Emblem ที่มี</h2><div id="emblems" class="chips"></div><p class="dim small" data-t="emblemhelp">คลิกเพื่อเพิ่ม คลิกขวาเพื่อลด ต้องใส่ให้ตัวที่ยังไม่มี trait นั้น</p></section>
+  </div>
+  <div>
+    <section><h2 data-t="picture">อ่านจากรูป</h2>
+      <div id="drop">
+        <div class="bar"><button id="choose" data-t="choose">เลือกรูป</button><span class="dim small grow" data-t="pastehelp">หรือกด Ctrl+V หรือลากรูปมาวาง</span><button id="shut" hidden data-t="shut">ปิดรูป</button></div>
+        <input id="file" type="file" accept="image/*" hidden>
+        <p class="dim small" data-t="picturehelp"></p>
+        <div id="view" hidden><canvas id="shot"></canvas></div>
+        <p id="reading" role="status" class="small"></p>
+        <div id="hits" class="units"></div>
+        <div id="take" class="bar" hidden><button id="swap" class="main"></button><button id="join" data-t="join">เพิ่มเข้าไป</button></div>
+      </div></section>
+    <section id="plans" hidden><h2 data-t="plans">แผนที่บันทึกไว้</h2><div id="saved"></div></section>
+    <section>
+      <div class="bar"><h2 data-t="mine">ตัวของฉัน</h2><span class="grow"></span><button id="clear" data-t="clear">ล้าง</button></div>
+      <div id="mine" class="units"></div>
+      <p class="dim small" data-t="pinhelp">"ล็อก" = ห้ามเอาออกจากบอร์ด เช่นตัวแครี่ · K/DA นับตามดาว จึงกดเปลี่ยนดาวได้</p>
+    </section>
+    <section><div class="bar"><span id="count"></span><span id="countsay" class="dim small"></span></div><div id="traits" class="chips" style="margin-top:8px"></div></section>
+    <section>
+      <div class="bar small">
+        <label><input type="checkbox" id="avoid" checked> <span data-t="avoid">ไม่แนะนำตัวที่ต้องปลดล็อกก่อน</span></label>
+        <label><input type="checkbox" id="cheap"> <span data-t="cheap">ไม่แนะนำตัว 5 ทองขึ้นไป</span></label>
+        <label><input type="checkbox" id="ten"> <span data-t="ten">มีช่อง 10 ตัว</span></label>
+        <label><input type="checkbox" id="norb"> <span data-t="norb">ไม่นับ R&amp;B (บั๊กในแพตช์นี้)</span></label></div>
+      <p id="status" role="status" class="dim"></p>
+      <div id="often"></div>
+      <div id="boards"></div>
+    </section>
+  </div>
+</main>
+<footer class="dim small">
+  <p><span data-t="policy"></span> <a href="https://developer.riotgames.com/docs/tft" style="color:inherit" data-t="policylink">อ่านนโยบาย</a></p>
+  <p id="patch"></p>
+  <p>This project isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties.</p>
+</footer>
+<script src="data.js"></script>
+<script src="solver.js"></script>
+<script src="reader.js"></script>
+<script>
+const $ = id => document.getElementById(id), S = makeSolver(DATA), SHOW = 8;
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls || "", textContent: text ?? "" });
+const read = (key, or) => { try { return JSON.parse(localStorage.getItem(key)) ?? or; } catch { return or; } };
+const keep = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+const image = id => `https://ddragon.leagueoflegends.com/cdn/${DATA.ddragon}/img/tft-champion/${id}.png`;
+
+// ---- language: every text in both; data-t in the page names the one to show
+const WORDS = {
+  th: {
+    title: "แผนปลดล็อก Smeech",
+    intro: "เลเวล 9 เปิด 9 trait ขึ้นไป ไม่นับ trait เฉพาะตัว · ใส่ตัวที่มี แล้วดูว่าต้องเพิ่มใครและพักใคร",
+    pick: "เลือกตัวที่มี (บอร์ดและม้านั่ง)",
+    find: "ค้นหาชื่อตัวหรือ trait",
+    none: "ไม่พบตัวหรือ trait ชื่อนี้",
+    emblems: "Emblem ที่มี",
+    emblemhelp: "คลิกเพื่อเพิ่ม คลิกขวาเพื่อลด ต้องใส่ให้ตัวที่ยังไม่มี trait นั้น",
+    plans: "แผนที่บันทึกไว้",
+    mine: "ตัวของฉัน",
+    clear: "ล้าง",
+    pinhelp: "\"ล็อก\" = ห้ามเอาออกจากบอร์ด เช่นตัวแครี่ · K/DA นับตามดาว จึงกดเปลี่ยนดาวได้",
+    avoid: "ไม่แนะนำตัวที่ต้องปลดล็อกก่อน",
+    cheap: "ไม่แนะนำตัว 5 ทองขึ้นไป",
+    ten: "มีช่อง 10 ตัว",
+    norb: "ไม่นับ R&B (บั๊กในแพตช์นี้)", skipped: "ไม่นับ",
+    policy: "ใช้วางแผนก่อนเกมหรือทบทวนหลังเกม Riot ห้ามแอปที่แนะนำตามกระดานปัจจุบันระหว่างเล่น แต่แผนที่เตรียมไว้ก่อนเกมเปิดดูได้",
+    policylink: "อ่านนโยบาย",
+    picture: "อ่านจากรูป",
+    choose: "เลือกรูป",
+    pastehelp: "หรือกด Ctrl+V หรือลากรูปมาวาง",
+    shut: "ปิดรูป",
+    picturehelp: "ใช้หลังจบเกม กับหน้าที่แสดงตัวเป็นไอคอน เช่นประวัติการเล่น รูปอยู่ในเครื่องนี้เท่านั้น",
+    join: "เพิ่มเข้าไป",
+    swap: n => `ใช้ ${n} ตัวนี้แทนของเดิม`, use: n => `ใช้ ${n} ตัวนี้`,
+    reading: n => `กำลังอ่านรูป ${n}%`, icons: "กำลังโหลดไอคอนตัวละคร…",
+    noicons: "โหลดไอคอนตัวละครไม่ได้ ตรวจอินเทอร์เน็ตแล้วเลือกรูปใหม่", notpicture: "เปิดไฟล์นี้เป็นรูปไม่ได้",
+    read: n => `เจอ ${n} ตัว คลิกตัวที่ไม่ใช่เพื่อเอาออก · ในรูปจากในเกม ตัวที่เจอคือการ์ดในร้าน ไม่ใช่ตัวบนบอร์ด`,
+    crowd: n => `เจอ ${n} ตัว มากกว่าหนึ่งบอร์ด ลากกรอบบนรูปให้ครอบเฉพาะแถวของคุณ`,
+    unread: "ไม่เจอไอคอนตัวละคร ตัวบนบอร์ดในเกมเป็นโมเดล 3 มิติ จึงอ่านไม่ได้ · เปิดรูปไว้แล้วเลือกตัวทางซ้าย หรือลากกรอบรอบไอคอนเพื่ออ่านใหม่",
+    gold: n => `${n} ทอง`, champs: n => `${n} ตัว`, chosen: n => ` · เลือกแล้ว ${n}`,
+    traits: n => `${n} trait`, unique: "trait เฉพาะตัวเท่านั้น", unlock: "ปลดล็อก", remove: "คลิกเพื่อลบ", pin: "ล็อก", stars: n => `${n} ดาว`,
+    empty: "ยังไม่ได้เลือก คลิกตัวทางซ้าย ใส่อย่างน้อย 5 ตัว", allat: n => `trait ถ้าลงทุกตัวที่เลือกพร้อมกัน (${n} ตัว)`,
+    add: "เพิ่ม", off: "พัก", stay: "เก็บไว้", instead: "ใช้แทนได้", del: "ลบ", delask: n => `ลบแผน "${n}" ไหม`,
+    toomany: n => `ล็อกไว้ ${n} ตัว เกินช่องบนบอร์ด`, more: n => `ใส่อีกอย่างน้อย ${n} ตัว แล้วจะเริ่มหาให้`, looking: "กำลังหา…",
+    nothing: n => `หาไม่เจอภายใน ${n} ตัวที่เพิ่ม ลองปลดล็อกตัวที่ล็อกไว้ หรือยอมให้แนะนำตัวที่ต้องปลดล็อก`,
+    slow: "ใช้เวลานานเกินไปและยังไม่เจอ ลองล็อกตัวที่ต้องเก็บ หรือเลือกตัวให้น้อยลง",
+    need: n => n ? `ต้องหาเพิ่ม ${n} ตัว` : "มีครบแล้ว ไม่ต้องหาเพิ่ม", boards: n => `${n} บอร์ด`, partly: " (ยังหาไม่ครบทุกแบบ)",
+    hold: "ตัวที่ควรเก็บไว้", holdhelp: "อยู่ในคำตอบกี่เปอร์เซ็นต์ ยิ่งสูงยิ่งใช้ได้หลายแบบ",
+    save: "บันทึกเป็นแผน", name: "ตั้งชื่อแผน", plan: "แผน Smeech", price: n => `ตัวที่เพิ่มราคารวม ${n} ทอง`,
+    first: n => `แสดง ${n} บอร์ดแรก เรียงจากไม่ต้องปลดล็อก trait มาก และราคาถูก`,
+    patch: (p, d) => `ข้อมูลแพตช์ ${p} ตรวจเมื่อ ${d} · ยังไม่รวม trait Collab เพราะแต่ละเกมสุ่มตัวไม่เหมือนกัน`,
+  },
+  en: {
+    title: "Smeech unlock planner",
+    intro: "Level 9 with 9 or more traits active, unique traits not counted · choose what you have and see who to add and who to bench",
+    pick: "Champions you have (board and bench)",
+    find: "Search by champion or trait",
+    none: "No champion or trait by that name",
+    emblems: "Emblems you have",
+    emblemhelp: "Click to add, right-click to remove. An emblem must go on a champion without that trait",
+    plans: "Saved plans",
+    mine: "My champions",
+    clear: "Clear",
+    pinhelp: "\"Keep\" = never take it off the board, like your carry · K/DA counts stars, so click them to change",
+    avoid: "No champions that must be unlocked first",
+    cheap: "No champions of 5 gold or more",
+    ten: "I have 10 slots",
+    norb: "Don't count R&B (bugged this patch)", skipped: "not counted",
+    policy: "For planning before a game and reviewing after one. Riot does not allow apps that make suggestions from the current board while you play, but plans made before the game are fine to look at.",
+    policylink: "Read the policy",
+    picture: "Read from a picture",
+    choose: "Choose a picture",
+    pastehelp: "or press Ctrl+V, or drop one here",
+    shut: "Close picture",
+    picturehelp: "For after a game, with a screen that shows champions as icons, such as match history. The picture stays on this computer",
+    join: "Add to mine",
+    swap: n => `Replace mine with these ${n}`, use: n => `Use these ${n}`,
+    reading: n => `Reading the picture ${n}%`, icons: "Loading champion icons…",
+    noicons: "The champion icons did not load. Check the internet connection and choose the picture again", notpicture: "This file does not open as a picture",
+    read: n => `${n} found. Click any that are wrong to remove them · In a picture from inside the game these are the shop cards, not your board`,
+    crowd: n => `${n} found, more than one board. Drag a box on the picture around your own row`,
+    unread: "No champion icons found. Champions on the board in the game are 3D models and cannot be read · Keep the picture open and choose them on the left, or drag a box around icons to try again",
+    gold: n => `${n} gold`, champs: n => `${n} champion${n === 1 ? "" : "s"}`, chosen: n => ` · ${n} chosen`,
+    traits: n => `${n} traits`, unique: "only a unique trait", unlock: "Unlock", remove: "Click to remove", pin: "Keep", stars: n => `${n} star${n === 1 ? "" : "s"}`,
+    empty: "Nothing chosen yet. Click at least 5 champions on the left", allat: n => `traits if all chosen champions were on the board (${n})`,
+    add: "Add", off: "Bench", stay: "Stay", instead: "Or use", del: "Delete", delask: n => `Delete the plan "${n}"?`,
+    toomany: n => `${n} champions set to Keep: more than the board holds`, more: n => `Choose at least ${n} more to start the search`, looking: "Searching…",
+    nothing: n => `No board found with up to ${n} champions added. Set fewer to Keep, or allow champions that must be unlocked`,
+    slow: "The search took too long and found nothing yet. Set the ones you need to Keep, or choose fewer",
+    need: n => n ? `${n} champion${n === 1 ? "" : "s"} to find` : "You have everything already", boards: n => `${n} board${n === 1 ? "" : "s"}`, partly: " (not every board was tried)",
+    hold: "Worth holding", holdhelp: "The share of the answers each one is in: higher fits more boards",
+    save: "Save as plan", name: "Name of the plan", plan: "Smeech plan", price: n => `champions to add cost ${n} gold in total`,
+    first: n => `The first ${n} boards: nothing to unlock first, then more traits, then cheaper`,
+    patch: (p, d) => `Data for patch ${p}, checked ${d} · the Collab trait is not included, because every game picks other champions`,
+  },
+};
+let lang = read("smeech.lang", "th") === "en" ? "en" : "th", L = WORDS[lang];
+function speak(to) {
+  lang = to; L = WORDS[to];
+  document.documentElement.lang = to; document.title = L.title;
+  for (const e of document.querySelectorAll("[data-t]")) e.textContent = L[e.dataset.t];
+  $("find").placeholder = L.find; $("find").setAttribute("aria-label", L.find);
+  for (const b of $("lang").children) b.setAttribute("aria-pressed", b.value === to);
+  for (const b of document.querySelectorAll("#pick .u")) b.title = about(b.dataset.id);
+  for (const box of $("pick").children) box.querySelector("h3 b").textContent = L.gold(box.dataset.cost);
+  $("patch").textContent = L.patch(DATA.patch, DATA.checked);
+  paintPlans(); paint(); paintPicture();
+  if (found) show(found); else look();          // the same answer in other words: no need to search again
+}
+for (const b of $("lang").children) b.onclick = () => { keep("smeech.lang", b.value); speak(b.value); };
+
+let me = { owned: [], pinned: [], stars: {}, emblems: {}, avoid: true, cheap: false, ten: false, norb: false, ...read("smeech.now", {}) };
+me.owned = me.owned.filter(id => S.units.has(id));
+let plans = read("smeech.plans", []).filter(p => p.ids.every(id => S.units.has(id)));
+
+const about = id => {
+  const u = S.units.get(id);
+  return `${u.name} · ${L.gold(u.cost)} · ${u.traits.join(", ") || L.unique}${u.lock ? `\n${L.unlock}: ${u.lock[lang]}` : ""}`;
+};
+function unit(id, cls = "", tag = "div") {
+  const u = S.units.get(id), e = el(tag, `u ${cls}`), face = el("span", "face");
+  face.style.backgroundImage = `url("${image(id)}")`;
+  e.style.setProperty("--c", `var(--c${u.cost})`);
+  e.title = about(id);
+  e.append(face, (u.lock && cls === "add" ? "🔒 " : "") + u.name);
+  return e;
+}
+const chips = names => { const box = el("div", "chips"); box.append(...names.map(n => el("span", "chip on", n))); return box; };
+const inOrder = ids => [...ids].sort((a, b) => S.units.get(a).cost - S.units.get(b).cost || S.units.get(a).name.localeCompare(S.units.get(b).name));
+const toggle = (list, x) => list.includes(x) ? list.filter(y => y !== x) : [...list, x];
+
+// ---- a picture: read in this browser only, and nothing is taken over before a click
+
+let pic = null, reader = null;      // pic: { bitmap, box, hits: [{id, x, y, size}], say: () => text }
+const loadReader = () => reader ??= Promise.all(DATA.units.map(async ({ id }) => {
+  const i = new Image(); i.crossOrigin = "anonymous"; i.src = image(id); await i.decode();
+  return { id, picture: pixels(i, { x: 0, y: 0, w: i.width, h: i.height }, 1) };
+})).then(makeReader).catch(e => { reader = null; throw e; });
+function pixels(from, { x, y, w, h }, scale) {
+  const c = el("canvas"); c.width = Math.max(1, Math.round(w * scale)); c.height = Math.max(1, Math.round(h * scale));
+  const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high";
+  g.drawImage(from, x, y, w, h, 0, 0, c.width, c.height);
+  return g.getImageData(0, 0, c.width, c.height);
+}
+
+async function openPicture(file) {
+  const mine = pic = { bitmap: null, box: null, hits: [], say: () => "" };
+  try { mine.bitmap = await createImageBitmap(file); } catch { mine.say = () => L.notpicture; }
+  if (pic !== mine) return;
+  paintPicture();
+  if (mine.bitmap) readPicture({ x: 0, y: 0, w: mine.bitmap.width, h: mine.bitmap.height });
+}
+async function readPicture(box) {
+  const mine = pic = { bitmap: pic.bitmap, box, hits: [], say: () => L.icons };
+  paintPicture();
+  let find;
+  try { find = await loadReader(); } catch { mine.say = () => L.noicons; if (pic === mine) paintPicture(); return; }
+  // Very large pictures are made smaller, small pieces larger: the reader knows portraits of 24 to 150 pixels.
+  const scale = Math.min(box.w < 900 ? 2 : 1, Math.sqrt(2.1e6 / (box.w * box.h))), g = find(pixels(mine.bitmap, box, scale));
+  let r;
+  for (let from = 0; !(r = g.next()).done;) {
+    if (performance.now() - from < 40) continue;
+    const n = Math.round(100 * r.value); mine.say = () => L.reading(n); $("reading").textContent = mine.say();
+    await new Promise(go => setTimeout(go));
+    if (pic !== mine) return;
+    from = performance.now();
+  }
+  if (pic !== mine) return;
+  mine.hits = r.value.map(h => ({ id: h.id, x: box.x + h.x / scale, y: box.y + h.y / scale, size: h.size / scale }));
+  mine.say = () => { const n = hitIds().length; return n > 12 ? L.crowd(n) : n ? L.read(n) : L.unread; };
+  paintPicture();
+}
+const hitIds = () => [...new Set(pic?.hits.map(h => h.id))];
+
+function paintPicture() {
+  const ids = hitIds(), b = pic?.bitmap;
+  $("shut").hidden = !pic; $("view").hidden = !b;
+  $("reading").textContent = pic ? pic.say() : "";
+  $("hits").replaceChildren(...inOrder(ids).map(id => {
+    const u = unit(id, "", "button"); u.title += "\n" + L.remove;
+    u.onclick = () => { pic.hits = pic.hits.filter(h => h.id !== id); paintPicture(); };
+    return u;
+  }));
+  $("take").hidden = !ids.length; $("join").hidden = !me.owned.length;
+  $("swap").textContent = (me.owned.length ? L.swap : L.use)(ids.length);
+  if (b) drawPicture(pic.box);
+}
+function drawPicture(box) {
+  const c = $("shot"), g = c.getContext("2d"), { bitmap: b, hits } = pic;
+  c.width = b.width; c.height = b.height; g.drawImage(b, 0, 0);
+  const line = Math.max(1, 2 * b.width / (c.clientWidth || b.width));
+  if (box && (box.w < b.width || box.h < b.height)) {
+    g.fillStyle = "#000a"; g.beginPath(); g.rect(0, 0, b.width, b.height); g.rect(box.x, box.y, box.w, box.h); g.fill("evenodd");
+  }
+  g.lineWidth = line; g.strokeStyle = "#ffd60a";
+  for (const h of hits) g.strokeRect(h.x, h.y, h.size, h.size);
+}
+$("shot").onpointerdown = e => {
+  if (e.pointerType === "touch" || e.button) return;        // touch keeps scrolling the page
+  e.preventDefault();
+  const c = $("shot"), b = pic.bitmap, at = e => {
+    const r = c.getBoundingClientRect(), fit = (v, max) => Math.max(0, Math.min(max, v));
+    return [fit((e.clientX - r.left) * b.width / r.width, b.width), fit((e.clientY - r.top) * b.height / r.height, b.height)];
+  };
+  const [x, y] = at(e), box = e => { const [u, v] = at(e); return { x: Math.min(x, u), y: Math.min(y, v), w: Math.abs(u - x), h: Math.abs(v - y) }; };
+  c.setPointerCapture(e.pointerId);
+  c.onpointermove = e => { if (pic?.bitmap === b) drawPicture(box(e)); };
+  c.onpointerup = c.onpointercancel = e => {
+    c.onpointermove = c.onpointerup = c.onpointercancel = null;
+    if (pic?.bitmap !== b) return;
+    const k = box(e);               // a click, or a box too small for a portrait: the whole picture again
+    if (e.type === "pointerup") readPicture(Math.min(k.w, k.h) >= 12 ? k : { x: 0, y: 0, w: b.width, h: b.height }); else drawPicture(pic.box);
+  };
+};
+$("choose").onclick = () => $("file").click();
+$("file").onchange = () => { const f = $("file").files[0]; $("file").value = ""; if (f) openPicture(f); };
+$("shut").onclick = () => { pic = null; paintPicture(); };
+const taking = ids => { me.owned = ids; me.pinned = me.pinned.filter(x => ids.includes(x)); changed(); };
+$("swap").onclick = () => taking(hitIds());
+$("join").onclick = () => taking([...new Set([...me.owned, ...hitIds()])]);
+const pictureIn = data => [...data?.files || []].find(f => f.type.startsWith("image/"));
+document.onpaste = e => { const f = pictureIn(e.clipboardData); if (f) { e.preventDefault(); openPicture(f); } };
+document.ondragover = e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); $("drop").classList.add("over"); } };
+document.ondragleave = e => { if (!e.relatedTarget) $("drop").classList.remove("over"); };
+document.ondrop = e => { if (!e.dataTransfer.types.includes("Files")) return; e.preventDefault(); $("drop").classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) openPicture(f); };
+
+// ---- picking
+
+for (const cost of [1, 2, 3, 4, 5, 7]) {
+  const box = el("div", "cost"), head = el("h3"), row = el("div");
+  box.style.setProperty("--c", `var(--c${cost})`);
+  box.dataset.cost = cost;
+  head.append(el("b"), el("span")); box.append(head, row);
+  for (const u of DATA.units.filter(u => u.cost === cost).sort((a, b) => a.name.localeCompare(b.name))) {
+    const b = unit(u.id, "", "button");
+    b.dataset.id = u.id; b.dataset.words = `${u.name} ${u.traits.join(" ")}`.toLowerCase();
+    b.onclick = () => { me.owned = toggle(me.owned, u.id); me.pinned = me.pinned.filter(x => me.owned.includes(x)); changed(); };
+    row.append(b);
+  }
+  $("pick").append(box);
+}
+$("find").oninput = () => {
+  const q = $("find").value.trim().toLowerCase();
+  for (const b of document.querySelectorAll("#pick .u")) b.hidden = !b.dataset.words.includes(q);
+  const boxes = [...$("pick").children];
+  for (const box of boxes) box.hidden = !box.querySelector(".u:not([hidden])");
+  $("none").hidden = boxes.some(box => !box.hidden);
+};
+$("find").onkeydown = e => {          // Enter takes the only one left
+  const left = [...document.querySelectorAll("#pick .u:not([hidden])")];
+  if (e.key === "Enter" && left.length && $("find").value.trim()) { left[0].click(); $("find").value = ""; $("find").oninput(); }
+};
+for (const t of DATA.traits.filter(t => t.emblem)) {
+  const b = el("button"); b.dataset.trait = t.name;
+  const more = by => { const n = Math.max(0, Math.min(3, (me.emblems[t.name] || 0) + by)); if (n) me.emblems[t.name] = n; else delete me.emblems[t.name]; changed(); };
+  b.onclick = () => more(1);
+  b.oncontextmenu = e => { e.preventDefault(); more(-1); };
+  $("emblems").append(b);
+}
+$("clear").onclick = () => { me = { ...me, owned: [], pinned: [], stars: {}, emblems: {} }; changed(); };
+for (const k of ["avoid", "cheap", "ten", "norb"]) $(k).onchange = () => { me[k] = $(k).checked; changed(); };
+
+// ---- painting
+
+function paint() {
+  for (const b of document.querySelectorAll("#pick .u")) b.setAttribute("aria-pressed", me.owned.includes(b.dataset.id));
+  for (const box of $("pick").children) {
+    const n = me.owned.filter(id => S.units.get(id).cost === +box.dataset.cost).length;
+    box.querySelector("h3 span").textContent = L.champs(box.querySelectorAll(".u").length) + (n ? L.chosen(n) : "");
+  }
+  for (const b of $("emblems").children) { const n = me.emblems[b.dataset.trait] || 0; b.textContent = b.dataset.trait + (n ? ` ×${n}` : ""); b.setAttribute("aria-pressed", !!n); }
+  for (const k of ["avoid", "cheap", "ten", "norb"]) $(k).checked = me[k];
+  $("mine").replaceChildren(...inOrder(me.owned).map(id => {
+    const box = el("div", "own"), u = unit(id, "", "button"), pin = el("button", "", L.pin);
+    u.title += "\n" + L.remove;
+    u.onclick = () => { me.owned = toggle(me.owned, id); me.pinned = me.pinned.filter(x => x !== id); changed(); };
+    pin.setAttribute("aria-pressed", me.pinned.includes(id));
+    pin.onclick = () => { me.pinned = toggle(me.pinned, id); changed(); };
+    box.append(u, pin);
+    if (S.units.get(id).traits.includes("K/DA")) {
+      const n = me.stars[id] || 1, star = el("button", "", "★".repeat(n));
+      star.setAttribute("aria-label", L.stars(n));
+      star.onclick = () => { me.stars[id] = n % 3 + 1; changed(); };
+      box.append(star);
+    }
+    return box;
+  }));
+  if (!me.owned.length) $("mine").append(el("p", "dim", L.empty));
+  const n = S.count(me.owned, me.stars, me.emblems), skip = me.norb ? ["R&B"] : [], on = S.active(n, skip);
+  $("count").textContent = `${on.length}/9`;
+  $("countsay").textContent = L.allat(me.owned.length);
+  $("traits").replaceChildren(...DATA.traits.map((t, i) => [t, n[i], t.first - n[i]]).filter(x => x[1]).sort((a, b) => a[2] - b[2])
+    .map(([t, have, gap]) => skip.includes(t.name) ? el("span", "chip", `${t.name} ${have}/${t.first} · ${L.skipped}`)
+      : el("span", `chip ${gap <= 0 ? "on" : gap === 1 ? "near" : ""}`, `${t.name} ${have}/${t.first}`)));
+}
+
+function card(b, buttons) {
+  const c = el("div", "board"), head = el("div", "bar");
+  head.append(el("b", "", L.traits(b.traits.length)), el("span", "dim small grow", b.say || ""), ...buttons);
+  c.append(head);
+  const row = (title, ids, cls) => { if (!ids.length) return; const r = el("div", "row"), us = el("div", "units"); us.append(...inOrder(ids).map(id => unit(id, cls))); r.append(el("b", "", title), us); c.append(r); };
+  row(L.add, b.add, "add"); row(L.off, b.off, "off"); row(L.stay, b.ids.filter(id => !b.add.includes(id)), "");
+  c.append(chips(b.traits));
+  const locked = b.add.filter(id => S.units.get(id).lock);
+  for (const id of locked) c.append(el("p", "small dim", `🔒 ${S.units.get(id).name}: ${S.units.get(id).lock[lang]}`));
+  return c;
+}
+
+function paintPlans() {
+  $("plans").hidden = !plans.length;
+  $("saved").replaceChildren(...plans.map((p, i) => {
+    const x = el("button", "", L.del), c = card(p, [x]);
+    c.prepend(el("h2", "", p.name));
+    if (p.instead?.length) { const d = el("div", "row"), us = el("div", "units"); us.append(...p.instead.map(id => unit(id))); d.append(el("b", "", L.instead), us); c.append(d); }
+    x.onclick = () => { if (confirm(L.delask(p.name))) { plans.splice(i, 1); keep("smeech.plans", plans); paintPlans(); } };
+    return c;
+  }));
+}
+
+// ---- searching: a little at a time, so that clicking stays smooth
+
+let turn = 0, found = null;         // found: the answer on the page, null while there is none
+function changed() { keep("smeech.now", me); paint(); paintPicture(); look(); }
+
+async function look() {
+  found = null;
+  const mine = ++turn, size = me.ten ? 10 : 9;
+  $("often").replaceChildren(); $("boards").replaceChildren();
+  if (!me.owned.length) { $("status").textContent = ""; return; }
+  if (me.pinned.length > size) { $("status").textContent = L.toomany(me.pinned.length); return; }
+  if (size - me.owned.length > MAX_NEW) { $("status").textContent = L.more(size - MAX_NEW - me.owned.length); return; }
+  $("status").textContent = L.looking;
+  const g = S.search({ owned: me.owned, pinned: me.pinned, stars: me.stars, emblems: me.emblems, size, avoidLocked: me.avoid, maxCost: me.cheap ? 4 : 7, skip: me.norb ? ["R&B"] : [] });
+  let r;
+  for (let from = performance.now(); !(r = g.next()).done;) {
+    if (performance.now() - from < 30) continue;
+    await new Promise(go => setTimeout(go));
+    if (mine !== turn) return;
+    from = performance.now();
+  }
+  found = r.value;
+  show(found);
+}
+
+function show({ boards, added, complete, often }) {
+  $("often").replaceChildren(); $("boards").replaceChildren();
+  if (!boards.length) {
+    $("status").textContent = complete ? L.nothing(MAX_NEW) : L.slow;
+    return;
+  }
+  $("status").textContent = `${L.need(added)} · ${L.boards(boards.length + (complete && boards.length < 4000 ? "" : "+"))}${complete ? "" : L.partly}`;
+  if (added && boards.length > 1) {
+    const us = el("div", "units"); us.style.margin = "8px 0 18px";
+    us.append(...often.slice(0, 10).map(([id, n]) => { const e = unit(id); e.append(el("div", "dim", `${Math.round(100 * n / boards.length)}%`)); return e; }));
+    $("often").append(el("h2", "", L.hold), el("p", "dim small", L.holdhelp), us);
+  }
+  $("boards").replaceChildren(...boards.slice(0, SHOW).map(b => {
+    const save = el("button", "", L.save);
+    save.onclick = () => {
+      const name = (prompt(L.name, L.plan) || "").trim().slice(0, 60);
+      if (!name) return;
+      // With one unit to find: the others that do the same job on the same board.
+      const same = boards.filter(x => x !== b && added === 1 && x.off.join() === b.off.join()).map(x => x.add[0]).slice(0, 8);
+      plans.unshift({ name, ids: b.ids, add: b.add, off: b.off, traits: b.traits, instead: same });
+      keep("smeech.plans", plans); paintPlans(); $("plans").scrollIntoView({ behavior: "smooth" });
+    };
+    return card({ ...b, say: b.cost ? L.price(b.cost) : "" }, [save]);
+  }));
+  if (boards.length > SHOW) $("boards").append(el("p", "dim small", L.first(SHOW)));
+}
+
+speak(lang);
+</script>
+</body>
+</html>

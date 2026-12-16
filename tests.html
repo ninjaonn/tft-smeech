@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><title>tests</title><pre id="out"></pre>
+<script src="data.js"></script><script src="solver.js"></script><script>
+const lines = []; let bad = 0;
+const ok = (what, yes, more = "") => { if (!yes) bad++; lines.push(`${yes ? "ok  " : "FAIL"} ${what} ${yes ? "" : more}`); };
+const S = makeSolver(DATA), id = n => DATA.units.find(u => u.name === n).id, ids = s => s.split(", ").map(id);
+const name = i => S.units.get(i).name;
+
+// Boards that guides publish as unlocking Smeech (tftez.gg, patch 19.1c).
+const KNOWN = ["Olaf, Nasus, Bard, Galio, K'Sante, Swain, Locke, Mel, Vladimir", "Lucian, Nasus, Galio, K'Sante, Senna, Jhin, Mel, Thresh, Vladimir",
+  "Samira, Bard, Galio, Swain, Mel, Vayne, Yone, Pyke, Vladimir", "Illaoi, Jax, Lucian, Bard, Galio, K'Sante, Senna, Mel, Yuumi",
+  "Annie, Lucian, Bard, Braum, Galio, Jinx, Mel, Shyvana, Yuumi", "Neeko, Lucian, Galio, K'Sante, Swain, Ahri, Garen, Leona, Mel"];
+for (const b of KNOWN) { const on = S.active(S.count(ids(b))); ok(`known board has 9: ${b}`, on.length >= 9, on.length + " " + on); }
+
+ok("94 champions without Smeech, Sona and Baron", DATA.units.length === 91);
+ok("the same champion twice counts once", S.count([id("Lucian"), id("Lucian")]).every(n => n <= 1));
+ok("K/DA counts stars", S.active(S.count([id("Ahri")], { [id("Ahri")]: 3 })).includes("K/DA") && !S.active(S.count(ids("Ahri, Lillia"))).includes("K/DA"));
+ok("unique traits are not there", !DATA.traits.some(t => ["Indie", "Emo", "Country", "8-Bit", "Goth"].includes(t.name)));
+ok("an emblem opens a trait", S.active(S.count(ids("Lucian, Mel"), {}, { Jazz: 1 })).includes("Jazz"));
+ok("but not on a unit that has it", !S.active(S.count(ids("Lucian"), {}, { Jazz: 1 })).includes("Jazz"));
+
+const full = ids(KNOWN[0]);
+ok("a finished board needs nobody", S.solve({ owned: full }).added === 0);
+const comp = ids(KNOWN[1].replace("Senna, ", ""));
+const one = S.solve({ owned: comp });
+ok("one short: Senna is an answer", one.added === 1 && one.boards.some(b => b.add.join() === id("Senna")), JSON.stringify(one.often.map(x => name(x[0]))));
+ok("all boards really have 9 and 9 slots", one.boards.every(b => b.ids.length === 9 && new Set(b.ids).size === 9 && S.active(S.count(b.ids)).length >= 9));
+
+const bench = ids("Nasus, Bard, Galio, K'Sante, Swain, Mel, Vladimir, Zeri, Aphelios");
+const r = S.solve({ owned: bench, pinned: [id("Zeri")] });
+ok("a pinned unit stays", r.boards.length > 0 && r.boards.every(b => b.ids.includes(id("Zeri"))), r.added);
+ok("off + kept = owned", r.boards.every(b => b.off.length + b.ids.length - b.add.length === bench.length));
+ok("no locked unit to find", r.boards.every(b => b.add.every(i => !S.units.get(i).lock)));
+{ const rb = S.solve({ owned: comp, skip: ["R&B"] });
+  ok("R&B left out: no board counts it", rb.boards.every(b => !b.traits.includes("R&B") && b.traits.length >= 9), rb.added);
+  ok("R&B left out: still finds boards", rb.boards.length > 0 && !S.active(S.count(ids("Lucian")), ["R&B"]).includes("R&B")); }
+ok("cost limit", S.solve({ owned: bench, maxCost: 3 }).boards.every(b => b.add.every(i => S.units.get(i).cost <= 3)));
+
+// Against plain brute force: every pair of units to find, nothing skipped.
+const all = DATA.units.filter(u => u.traits.length).map(u => u.id), seven = ids("Nasus, Bard, Galio, K'Sante, Mel, Vladimir, Zeri");
+let brute = 0;
+for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+  if (seven.includes(all[i]) || seven.includes(all[j]) || [all[i], all[j]].every(x => name(x).startsWith("Akali"))) continue;
+  if (S.active(S.count([...seven, all[i], all[j]])).length >= 9) brute++;
+}
+const s = S.solve({ owned: seven, avoidLocked: false });
+ok("as many as brute force", s.added === 2 && s.boards.length === brute, `${s.added} ${s.boards.length} / ${brute}`);
+
+for (const [what, o] of [["5 units", ids("Nasus, Bard, Galio, K'Sante, Mel")], ["12 units", ids("Kayn, Sett, Ezreal, Aphelios, Yone, Alune, K'Sante, Katarina, Camille, Briar, Viego, Yasuo")],
+                         ["6 that share nothing", ids("Amumu, Alistar, Seraphine, Teemo, Mordekaiser, Wukong")]]) {
+  const t = performance.now(), q = S.solve({ owned: o, avoidLocked: false });
+  lines.push(`time ${what}: ${Math.round(performance.now() - t)} ms, adds ${q.added}, ${q.boards.length} boards, complete ${q.complete}`);
+}
+document.getElementById("out").textContent = `${bad ? bad + " FAILED" : "ALL OK"}\n` + lines.join("\n");
+</script>
